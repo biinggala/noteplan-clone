@@ -15,7 +15,9 @@ export const metadata: Metadata = {
     title: "NotePlan",
   },
   icons: {
-    apple: "/icons/icon-192.png",
+    // iOS 는 홈 화면 아이콘의 모서리를 직접 깎으므로, 둥근 모양이 아닌 꽉 찬 사각형을 준다
+    // (둥근 이미지를 주면 모서리 투명 부분이 검게 채워진다)
+    apple: "/icons/apple-touch-icon.png",
   },
 };
 

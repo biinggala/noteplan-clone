@@ -1,6 +1,7 @@
 'use client'
 import { useEffect, useState } from 'react'
 import { useRouter } from 'next/navigation'
+import Image from 'next/image'
 import { createClient } from '@/lib/supabase/client'
 import { startGoogleOAuth, isTauri } from '@/lib/auth/googleOAuth'
 
@@ -36,13 +37,8 @@ export default function LoginPage() {
       <div className="flex flex-col items-center gap-8">
         {/* 로고 */}
         <div className="flex flex-col items-center gap-2">
-          <div className="w-16 h-16 rounded-2xl bg-blue-500/20 flex items-center justify-center mb-2">
-            <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="#60a5fa" strokeWidth="1.5">
-              <rect x="3" y="4" width="18" height="18" rx="2" />
-              <path d="M16 2v4M8 2v4M3 10h18" />
-              <path d="M8 14h4M8 18h8" />
-            </svg>
-          </div>
+          {/* 앱 아이콘과 같은 그림 — 로그인 화면에서 처음 보는 것이 Dock 의 아이콘과 같아야 한다 */}
+          <Image src="/icons/icon-192.png" alt="" width={88} height={88} priority className="mb-1" />
           <h1 className="text-2xl font-semibold text-[var(--text-primary)]">NotePlan Clone</h1>
           <p className="text-sm text-[var(--text-muted)]">마크다운 기반 일정 & 노트 앱</p>
         </div>
