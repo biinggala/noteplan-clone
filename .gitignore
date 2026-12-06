@@ -47,3 +47,6 @@ next-env.d.ts
 # Tauri 업데이트 서명 개인키 (절대 커밋 금지 — 실제 키는 ~/.tauri 에 있음)
 *.key
 *.key.pub
+
+# Supabase CLI 가 만드는 로컬 상태 (연결된 프로젝트 등)
+supabase/.temp/
