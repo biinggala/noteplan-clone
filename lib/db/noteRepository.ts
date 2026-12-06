@@ -892,7 +892,7 @@ export async function getOrCreateMonthlyNote(monthKey: string): Promise<Note> {
   return note
 }
 
-// ── 날짜 범위 노트 요약 (미니 캘린더 태스크 점용) ────────────────────────────
+// ── 날짜 범위 노트 요약 (미니 캘린더 태스크·내용 점용) ───────────────────────
 
 export async function getNoteSummariesByDateRange(
   startDate: string,
@@ -904,6 +904,8 @@ export async function getNoteSummariesByDateRange(
     .from('notes')
     .select('date, content')
     .eq('user_id', userId)
+    // 주간('2026-W49')·월간('2026-12') 노트도 date 열을 쓰고, 문자열 비교라 범위에 걸려 들어온다
+    .eq('type', 'daily')
     .gte('date', startDate)
     .lte('date', endDate)
     .not('date', 'is', null)

@@ -10,7 +10,7 @@ import { useCalendarStore } from '@/lib/stores/calendarStore'
 import { useCalendarEventStore } from '@/lib/stores/calendarEventStore'
 import { useAuthStore } from '@/lib/stores/authStore'
 import { refreshGoogleTokenNow } from '@/lib/google/withToken'
-import { useTaskDotStore, hasOpenTask } from '@/lib/stores/taskDotStore'
+import { useTaskDotStore, hasOpenTask, hasNoteContent } from '@/lib/stores/taskDotStore'
 import { fetchAllCalendarEventsForRange, CalendarFetchError, type GoogleCalendarEvent } from '@/lib/google/calendar'
 import { getNoteSummariesByDateRange } from '@/lib/db/noteRepository'
 import { useRouter, usePathname } from 'next/navigation'
@@ -32,7 +32,7 @@ export default function MiniCalendar() {
     eventsByDate, mergeEvents, fetchGen,
     fetchingMonths, setFetchingMonth,
   } = useCalendarEventStore()
-  const { taskDates, setTaskDates } = useTaskDotStore()
+  const { taskDates, setTaskDates, noteDates, setNoteDates } = useTaskDotStore()
 
   // 토큰이 바뀌면(재연결/자동갱신) 캐시를 무시하고 강제 재fetch
   const fetchedTokenRef = useRef<string | null>(null)
@@ -91,7 +91,7 @@ export default function MiniCalendar() {
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [googleAccessToken, calendars, enabledCalendarIds, viewDate, fetchGen])
 
-  // ── 월 단위 노트 fetch → 태스크 점 계산 ─────────────────────────────────
+  // ── 월 단위 노트 fetch → 태스크·내용 점 계산 ────────────────────────────
   useEffect(() => {
     const startStr = format(calStart, 'yyyy-MM-dd')
     const endStr   = format(calEnd,   'yyyy-MM-dd')
@@ -99,12 +99,16 @@ export default function MiniCalendar() {
     getNoteSummariesByDateRange(startStr, endStr)
       .then(notes => {
         const entries: Record<string, boolean> = {}
+        const written: Record<string, boolean> = {}
         // 기본값: false (태스크 없음 or 노트 없음)
-        allDays.forEach(d => { entries[format(d, 'yyyy-MM-dd')] = false })
+        allDays.forEach(d => { const k = format(d, 'yyyy-MM-dd'); entries[k] = false; written[k] = false })
         notes.forEach(n => {
-          if (n.date) entries[n.date] = hasOpenTask(n.content)
+          if (!n.date) return
+          entries[n.date] = hasOpenTask(n.content)
+          written[n.date] = hasNoteContent(n.content)
         })
         setTaskDates(entries)
+        setNoteDates(written)
       })
       .catch(console.error)
   // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -246,6 +250,8 @@ export default function MiniCalendar() {
                 const dayEvents = eventsByDate[dateStr] ?? []
                 const hasEvents = dayEvents.length > 0
                 const hasTasks  = taskDates[dateStr] === true
+                // 할 일 점이 있으면 이미 '쓴 날'이라는 게 보이므로 내용 점은 그때만 뺀다
+                const hasNote   = !hasTasks && noteDates[dateStr] === true
 
                 // 이벤트 점 색상: 첫 번째 이벤트의 캘린더 색상
                 const dotColor = dayEvents[0]?.calendarColor ?? '#f472b6'
@@ -274,8 +280,15 @@ export default function MiniCalendar() {
                       {format(day, 'd')}
                     </button>
 
-                    {/* 태스크·이벤트 점 */}
+                    {/* 내용·태스크·이벤트 점 */}
                     <div className="h-1.5 flex items-center justify-center gap-[3px] -mt-[1px]">
+                      {/* 회색 채워진 작은 원 = 직접 쓴 내용 (할 일·일정이 없어도) */}
+                      {hasNote && isCurrentMonth && (
+                        <div
+                          className="w-[5px] h-[5px] rounded-full"
+                          style={{ backgroundColor: 'var(--text-secondary)', opacity: 0.6 }}
+                        />
+                      )}
                       {/* 주황 빈 원 = 미완료 태스크 */}
                       {hasTasks && isCurrentMonth && (
                         <div

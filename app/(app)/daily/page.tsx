@@ -9,7 +9,7 @@ import { toggleTaskLine, type TaskOutlineTask } from '@/lib/parser/taskOutline'
 import { insertUnderTasks, APPEND_TASK_EVENT, type AppendTaskDetail } from '@/lib/parser/insertTask'
 import { useTimeBlockStore } from '@/lib/stores/timeBlockStore'
 import { useLineUpdateStore } from '@/lib/stores/lineUpdateStore'
-import { useTaskDotStore, hasOpenTask } from '@/lib/stores/taskDotStore'
+import { useTaskDotStore, hasOpenTask, hasNoteContent } from '@/lib/stores/taskDotStore'
 import { useNoteDocument } from '@/lib/hooks/useNoteDocument'
 import { usePromoteToAtom } from '@/lib/hooks/usePromoteToAtom'
 import { useWikiLink } from '@/lib/hooks/useWikiLink'
@@ -44,7 +44,7 @@ function DailyNoteInner() {
   const { setSelectedDate, today } = useCalendarStore()
   const { syncTimeBlocks, timeBlocks, updateTimeBlock } = useTimeBlockStore()
   const { pending: pendingUpdates, clearUpdates } = useLineUpdateStore()
-  const { setTaskDate } = useTaskDotStore()
+  const { setTaskDate, setNoteDate } = useTaskDotStore()
 
   const [showHistory, setShowHistory] = useState(false)
   const { linkTargets, facets, openWikiLink, openFacet } = useWikiLink()
@@ -77,12 +77,13 @@ function DailyNoteInner() {
     const run = () => {
       syncTimeBlocks(dateStr, parseTimeBlockLines(content))
       setTaskDate(dateStr, hasOpenTask(content))
+      setNoteDate(dateStr, hasNoteContent(content))
       syncedOnce.current = dateStr
     }
     if (syncedOnce.current !== dateStr) { run(); return }   // 노트를 연 직후는 바로
     const t = setTimeout(run, 200)
     return () => clearTimeout(t)
-  }, [content, dateStr, syncTimeBlocks, setTaskDate])
+  }, [content, dateStr, syncTimeBlocks, setTaskDate, setNoteDate])
 
   const noteContentRef = useRef<string | null>(null)
   useEffect(() => { noteContentRef.current = note?.date === dateStr ? note.content : null })
