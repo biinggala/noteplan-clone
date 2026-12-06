@@ -20,6 +20,7 @@ import {
 } from '@/lib/db/noteRepository'
 import { startTreeDrag, type TreeDragItem } from '@/lib/dnd/folderTreeDrag'
 import type { Note, Folder } from '@/types/note'
+import { ChevronRightIcon, FileIcon, FolderIcon, FolderOpenIcon } from '@/components/icons/LineIcons'
 
 const PARA_ROOTS = ['Projects', 'Areas', 'Resources', 'Archive']
 
@@ -86,36 +87,20 @@ function buildTree(folders: Folder[], notesByFolder: Record<string, Note[]>): Fo
 
 function Chevron({ open }: { open: boolean }) {
   return (
-    <svg
-      className={`w-2.5 h-2.5 flex-shrink-0 text-[var(--text-muted)] transition-transform duration-150 ${open ? 'rotate-90' : ''}`}
-      fill="none" stroke="currentColor" viewBox="0 0 24 24"
-    >
-      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M9 5l7 7-7 7" />
-    </svg>
+    <ChevronRightIcon
+      size={10}
+      strokeWidth={2.5}
+      className={`text-[var(--text-muted)] transition-transform duration-150 ${open ? 'rotate-90' : ''}`}
+    />
   )
 }
 
-function FolderIcon({ open }: { open: boolean }) {
-  return (
-    <svg
-      className={`w-3.5 h-3.5 flex-shrink-0 ${open ? 'text-blue-400' : 'text-blue-400/40'}`}
-      fill="currentColor" viewBox="0 0 20 20"
-    >
-      {open
-        ? <path d="M2 6a2 2 0 012-2h4l2 2h4a2 2 0 012 2v6a2 2 0 01-2 2H4a2 2 0 01-2-2V6z" />
-        : <path fillRule="evenodd" d="M2 6a2 2 0 012-2h4l2 2h4a2 2 0 012 2v6a2 2 0 01-2 2H4a2 2 0 01-2-2V6z" clipRule="evenodd" />
-      }
-    </svg>
-  )
-}
-
-function DocIcon() {
-  return (
-    <svg className="w-3.5 h-3.5 flex-shrink-0 text-[var(--text-muted)]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5}
-        d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
-    </svg>
-  )
+// 폴더·문서 아이콘은 글자보다 한 단계 옅은 회색 한 가지로만 쓴다.
+// 예전엔 폴더만 하늘색으로 채워져 있어 목록에서 혼자 튀었고, 테마를 바꿔도 그대로였다.
+function TreeFolderIcon({ open }: { open: boolean }) {
+  return open
+    ? <FolderOpenIcon size={15} className="text-[var(--text-muted)]" />
+    : <FolderIcon size={15} className="text-[var(--text-muted)]" />
 }
 
 // ── Inline Dialog ─────────────────────────────────────────────────────────
@@ -207,7 +192,7 @@ function NoteItem({ note, depth, isActive, onClick, onContextMenu, dnd }: {
       onContextMenu={onContextMenu}
       onPointerDown={(e) => dnd.onPointerDown(e, { kind: 'note', id: note.id, label: note.title, path: note.folder })}
     >
-      <DocIcon />
+      <FileIcon size={15} className={isActive ? '' : 'text-[var(--text-muted)]'} />
       <span className="truncate">{note.title}</span>
     </div>
   )
@@ -243,7 +228,7 @@ function FolderNode({ folder, depth, expandedFolders, toggleFolder, onContextMen
         <span className="w-3 flex items-center justify-center">
           {hasChildren ? <Chevron open={isOpen} /> : null}
         </span>
-        <FolderIcon open={isOpen} />
+        <TreeFolderIcon open={isOpen} />
         <span className="text-sm truncate ml-0.5 flex-1">{folder.name}</span>
         {folder.notes.length > 0 && (
           <span className="text-xs text-[var(--text-muted)] opacity-0 group-hover:opacity-100 flex-shrink-0">

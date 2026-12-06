@@ -21,42 +21,15 @@ import { getFolders, upsertNote } from '@/lib/db/noteRepository'
 import { extractTags, extractMentions } from '@/lib/parser/noteParser'
 import { v4 as uuidv4 } from 'uuid'
 import type { Folder } from '@/types/note'
+import { CalendarIcon, CalendarRangeIcon, ChevronRightIcon, ChevronUpDownIcon, FolderIcon, ImportIcon, LogOutIcon, PenIcon, SearchIcon } from '@/components/icons/LineIcons'
 
 // 미니 캘린더·주간 노트와 같은 CW 규칙
 const WK = { weekStartsOn: 0 as const, firstWeekContainsDate: 4 as const }
 
+// 아이콘은 components/icons/LineIcons 한 세트로 통일 (굵기·모양을 사이드바 전체에서 맞춘다)
 const NAV_ICON = {
-  calendar: (
-    <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5}
-        d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
-    </svg>
-  ),
-  monthly: (
-    <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5}
-        d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
-      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M9 14h6" />
-    </svg>
-  ),
-  note: (
-    <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5}
-        d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
-    </svg>
-  ),
-  tag: (
-    <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5}
-        d="M7 7h.01M7 3h5c.512 0 1.024.195 1.414.586l7 7a2 2 0 010 2.828l-7 7a2 2 0 01-2.828 0l-7-7A2 2 0 013 12V7a4 4 0 014-4z" />
-    </svg>
-  ),
-  review: (
-    <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5}
-        d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4" />
-    </svg>
-  ),
+  calendar: <CalendarIcon />,
+  range: <CalendarRangeIcon />,
 }
 
 export default function LeftSidebar() {
@@ -228,9 +201,7 @@ export default function LeftSidebar() {
         <div className="flex-1" />
         <div className="flex items-center gap-0.5 titlebar-no-drag">
           <IconButton label="새 노트 (⌘N)" onClick={() => setNewNoteOpen(true)}>
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.7} strokeLinecap="round" strokeLinejoin="round" aria-hidden>
-              <path d="M12 20h9" /><path d="M16.5 3.5a2.1 2.1 0 013 3L7 19l-4 1 1-4 12.5-12.5z" />
-            </svg>
+            <PenIcon />
           </IconButton>
           {!isMobile && (
             <IconButton label="사이드바 닫기 (⌘\\)" onClick={toggleLeftSidebar}>
@@ -249,10 +220,7 @@ export default function LeftSidebar() {
         className="flex items-center gap-2 w-full h-8 px-2.5 mb-2 rounded-md text-[13px]
           text-[var(--text-muted)] bg-[var(--hover-bg)] hover:bg-[var(--active-bg)] transition-colors"
       >
-        <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden>
-          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.7}
-            d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
-        </svg>
+        <SearchIcon />
         <span>Search</span>
         <kbd className="ml-auto inline-flex items-center gap-px text-[10px] leading-none px-1.5 h-[18px] rounded border border-[var(--border)] opacity-70 whitespace-nowrap" style={{ fontFamily: 'inherit' }}>⌘J</kbd>
       </button>
@@ -263,8 +231,8 @@ export default function LeftSidebar() {
         <span className="text-[11px] tabular text-[var(--text-muted)]">{format(todayDate, 'M/d')}</span>)}
       {navItem('Yesterday', `/daily?date=${yesterdayStr}`, NAV_ICON.calendar)}
       {navItem('Tomorrow', `/daily?date=${tomorrowStr}`, NAV_ICON.calendar)}
-      {navItem('This Week', `/weekly?week=${thisWeekKey}`, NAV_ICON.monthly)}
-      {navItem('This Month', `/monthly?month=${thisMonthStr}`, NAV_ICON.monthly)}
+      {navItem('This Week', `/weekly?week=${thisWeekKey}`, NAV_ICON.range)}
+      {navItem('This Month', `/monthly?month=${thisMonthStr}`, NAV_ICON.range)}
 
       {/* Tab Switcher — 세그먼트 컨트롤 */}
       <div role="tablist" aria-label="사이드바 보기" className="mt-3 mb-1.5 grid grid-cols-3 p-0.5 rounded-lg bg-[var(--hover-bg)]">
@@ -310,10 +278,7 @@ export default function LeftSidebar() {
           <ThemePicker />
           <div className="flex-1" />
           <IconButton label="NotePlan 백업 가져오기" onClick={() => setImportOpen(true)}>
-            <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden>
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.6}
-                d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12" />
-            </svg>
+            <ImportIcon />
           </IconButton>
         </div>
         <UserFooter />
@@ -471,10 +436,7 @@ function TagsPanel({
             onClick={(e) => { if (hasChildren) { e.stopPropagation(); toggleExpand(key) } }}
           >
             {hasChildren && (
-              <svg className={`w-2.5 h-2.5 text-[var(--text-muted)] transition-transform ${isExpanded ? 'rotate-90' : ''}`}
-                fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M9 5l7 7-7 7" />
-              </svg>
+              <ChevronRightIcon size={10} strokeWidth={2.5} className={`text-[var(--text-muted)] transition-transform ${isExpanded ? 'rotate-90' : ''}`} />
             )}
           </span>
           <span className={`flex-shrink-0 font-semibold ${accent}`}>{kind === 'tag' ? '#' : '@'}</span>
@@ -542,10 +504,7 @@ function UserFooter() {
         title="로그아웃"
         className="text-[var(--text-muted)] hover:text-[var(--text-secondary)] transition-colors"
       >
-        <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5}
-            d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" />
-        </svg>
+        <LogOutIcon size={14} />
       </button>
     </div>
   )
