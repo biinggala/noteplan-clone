@@ -46,11 +46,14 @@ function tagged(body: string): string {
 }
 
 export function registerTools(server: McpServer, ctx: AuthedClient): void {
-  const { db, userId: USER_ID } = ctx
+  const { db } = ctx
+  // 사용자 id 는 쓸 때마다 ctx 에서 읽는다 — 로컬 서버는 다시 로그인하면 재시작 없이
+  // 새 세션으로 이어지므로, 등록 시점의 값을 붙잡아 두면 안 된다.
+  const uid = () => ctx.userId
 
   // user_id 필터는 RLS와 중복이지만 남겨둔다 — RLS가 실수로 꺼져도 최소한
   // 코드가 자기 행만 읽게 하는 2차 방어선.
-  const base = () => db.from('notes').select('*').eq('user_id', USER_ID)
+  const base = () => db.from('notes').select('*').eq('user_id', uid())
 
   /** 열려있는 에디터에 "Claude AI 작성 중…" presence를 broadcast (노션 스타일 표시).
    *  구독자가 없어도 안전하게 무시됨 — 실패해도 실제 저장은 계속 진행. */
@@ -79,7 +82,7 @@ export function registerTools(server: McpServer, ctx: AuthedClient): void {
     if (!segments.length) return undefined
 
     const { data: existing, error } = await db
-      .from('folders').select('id,path').eq('user_id', USER_ID)
+      .from('folders').select('id,path').eq('user_id', uid())
     if (error) return error.message
     const byPath = new Map((existing ?? []).map(f => [f.path as string, f.id as string]))
 
@@ -90,7 +93,7 @@ export function registerTools(server: McpServer, ctx: AuthedClient): void {
       if (hit) { parentId = hit; continue }
       const id = randomUUID()
       const { error: insErr } = await db.from('folders').insert({
-        id, user_id: USER_ID, name: segments[i], path: sub, parent_id: parentId,
+        id, user_id: uid(), name: segments[i], path: sub, parent_id: parentId,
       })
       if (insErr) return `폴더 생성 실패(${sub}): ${insErr.message}`
       byPath.set(sub, id)
@@ -205,7 +208,7 @@ export function registerTools(server: McpServer, ctx: AuthedClient): void {
       const filePath = folder ? `Notes/${folder}/${title}.md` : `Notes/${title}.md`
       const body = tagged(content ?? `# ${title}\n\n`)
       const row = {
-        id: randomUUID(), user_id: USER_ID, type: 'project', title,
+        id: randomUUID(), user_id: uid(), type: 'project', title,
         content: body, date: null, file_path: filePath,
         folder: folder ?? null, ...derive(body),
         created_at: now, updated_at: now,
@@ -230,7 +233,7 @@ export function registerTools(server: McpServer, ctx: AuthedClient): void {
       await broadcastTyping(id, true)
       const { error: e2 } = await db.from('notes')
         .update({ content: newContent, ...derive(newContent), updated_at: Date.now() })
-        .eq('id', id).eq('user_id', USER_ID)
+        .eq('id', id).eq('user_id', uid())
       await broadcastTyping(id, false)
       if (e2) return fail(e2.message)
       return text(`추가됨 → "${r.title}"`)
@@ -292,7 +295,7 @@ export function registerTools(server: McpServer, ctx: AuthedClient): void {
       await broadcastTyping(id, true)
       const { error: e2 } = await db.from('notes')
         .update({ content: newContent, ...d, updated_at: Date.now() })
-        .eq('id', id).eq('user_id', USER_ID)
+        .eq('id', id).eq('user_id', uid())
       await broadcastTyping(id, false)
       if (e2) return fail(e2.message)
       return text(`${summary} → "${r.title}" (id:${id})`)
@@ -315,14 +318,14 @@ export function registerTools(server: McpServer, ctx: AuthedClient): void {
         await broadcastTyping(r.id, true)
         const { error } = await db.from('notes')
           .update({ content: newContent, ...derive(newContent), updated_at: now })
-          .eq('id', r.id).eq('user_id', USER_ID)
+          .eq('id', r.id).eq('user_id', uid())
         await broadcastTyping(r.id, false)
         if (error) return fail(error.message)
         return text(`${d} 데일리 노트에 추가됨`)
       }
       const dailyBody = `${tagged(body)}\n`
       const row = {
-        id: randomUUID(), user_id: USER_ID, type: 'daily', title: d,
+        id: randomUUID(), user_id: uid(), type: 'daily', title: d,
         content: dailyBody, date: d, file_path: `Calendar/${ymd}.md`,
         folder: null, ...derive(dailyBody), created_at: now, updated_at: now,
       }

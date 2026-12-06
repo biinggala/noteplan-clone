@@ -18,12 +18,17 @@
  */
 import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js'
 import { StdioServerTransport } from '@modelcontextprotocol/sdk/server/stdio.js'
-import { getAuthedClient } from './supabase.js'
+import { createLocalClient, getFreshAccessToken } from './supabase.js'
 import { registerTools } from './tools.js'
 
-const ctx = await getAuthedClient().catch((e: unknown) => {
+const ctx = createLocalClient()
+
+// 시작할 때 로그인 상태를 한 번 확인만 한다. 깨져 있어도 프로세스를 끝내지 않는다 —
+// 예전엔 여기서 exit 해서 Claude 에 "couldn't start" 가 떴고, 다시 로그인해도
+// Claude 를 재시작해야 했다. 지금은 도구를 부를 때 같은 안내가 나가고,
+// `npm run login` 을 하면 재시작 없이 바로 이어진다.
+await getFreshAccessToken().catch((e: unknown) => {
   console.error('[noteplan-mcp]', e instanceof Error ? e.message : e)
-  process.exit(1)
 })
 
 const server = new McpServer({ name: 'noteplan', version: '0.2.0' })
