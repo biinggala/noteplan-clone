@@ -17,7 +17,6 @@ import { IconButton, SidebarIcon } from '@/components/layout/PageHeader'
 import { useIsMobile } from '@/lib/hooks/useIsMobile'
 import ThemePicker from '@/components/ThemePicker'
 import ImportModal from '@/components/import/ImportModal'
-import { routeForNote } from '@/lib/hooks/useWikiLink'
 import { getFolders, upsertNote } from '@/lib/db/noteRepository'
 import { extractTags, extractMentions } from '@/lib/parser/noteParser'
 import { v4 as uuidv4 } from 'uuid'
@@ -68,7 +67,7 @@ export default function LeftSidebar() {
   const search = searchParams.toString()
   const currentUrl = search ? `${pathname}?${search}` : pathname
   const { activeTab, setActiveTab, setCommandBarOpen, toggleLeftSidebar } = useUIStore()
-  const { selectedDate, today, refreshToday } = useCalendarStore()
+  const { today, refreshToday } = useCalendarStore()
   const { notes, setNotes, activeNote } = useNoteStore()
   const [projectNotes, setProjectNotes] = useState<Note[]>([])
   const [importOpen, setImportOpen] = useState(false)
@@ -438,7 +437,8 @@ function TagsPanel({
   const toggleExpand = (key: string) =>
     setExpanded(prev => {
       const next = new Set(prev)
-      next.has(key) ? next.delete(key) : next.add(key)
+      if (next.has(key)) next.delete(key)
+      else next.add(key)
       return next
     })
 
@@ -552,8 +552,6 @@ function UserFooter() {
 }
 
 // ── NewNoteModal ───────────────────────────────────────────────────────────────
-
-const PARA_FOLDERS = ['Projects', 'Areas', 'Resources', 'Archive']
 
 function NewNoteModal({ onClose }: { onClose: () => void }) {
   const router = useRouter()

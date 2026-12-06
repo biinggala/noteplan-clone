@@ -1,5 +1,5 @@
 'use client'
-import { useEffect, useRef, useCallback } from 'react'
+import { useEffect, useLayoutEffect, useRef } from 'react'
 import { EditorView, keymap, drawSelection, highlightActiveLine } from '@codemirror/view'
 import { EditorState, Transaction } from '@codemirror/state'
 import { defaultKeymap, history, historyKeymap, indentWithTab } from '@codemirror/commands'
@@ -46,24 +46,29 @@ const EMPTY_FACETS = { tags: [] as FacetItem[], mentions: [] as FacetItem[] }
 export default function NoteEditor({ content, onChange, onSave, onOpenWikiLink, linkTargets, facets, onOpenFacet, onPromote }: NoteEditorProps) {
   const containerRef = useRef<HTMLDivElement>(null)
   const viewRef = useRef<EditorView | null>(null)
-  const onChangeRef = useRef(onChange)
-  onChangeRef.current = onChange
   // 에디터는 최초 1회만 생성되므로(아래 useEffect deps=[]), 이후 갱신되는 값들은
   // ref를 통해 읽어야 stale closure를 피할 수 있다.
+  // ⌘S(onSave)도 마찬가지 — 처음 받은 onSave 를 그대로 쓰면 '처음 연 시점의 노트'를
+  // 저장해 그 뒤 고친 내용이 사라졌다.
+  const onChangeRef = useRef(onChange)
   const onOpenWikiLinkRef = useRef(onOpenWikiLink)
-  onOpenWikiLinkRef.current = onOpenWikiLink
   const linkTargetsRef = useRef<LinkTarget[]>(linkTargets ?? [])
-  linkTargetsRef.current = linkTargets ?? []
   const facetsRef = useRef(facets ?? EMPTY_FACETS)
-  facetsRef.current = facets ?? EMPTY_FACETS
   const onOpenFacetRef = useRef(onOpenFacet)
-  onOpenFacetRef.current = onOpenFacet
   const onPromoteRef = useRef(onPromote)
-  onPromoteRef.current = onPromote
-  // ⌘S 도 ref 로 — 에디터는 한 번만 만들어지므로, 그때 받은 onSave 를 그대로
-  // 쓰면 '처음 연 시점의 노트'를 저장해 그 뒤 고친 내용이 사라졌다.
   const onSaveRef = useRef(onSave)
-  onSaveRef.current = onSave
+  // 최신값은 렌더 중이 아니라 커밋 직후에 옮겨 담는다. 렌더 중에 쓰면 버려진 렌더
+  // (동시성 렌더링)의 값이 남을 수 있다. 레이아웃 효과는 아래 일반 효과와 사용자
+  // 입력보다 먼저 돌므로 에디터가 읽을 때는 항상 최신이다.
+  useLayoutEffect(() => {
+    onChangeRef.current = onChange
+    onOpenWikiLinkRef.current = onOpenWikiLink
+    linkTargetsRef.current = linkTargets ?? []
+    facetsRef.current = facets ?? EMPTY_FACETS
+    onOpenFacetRef.current = onOpenFacet
+    onPromoteRef.current = onPromote
+    onSaveRef.current = onSave
+  })
   // 이 에디터가 마지막으로 onChange 로 내보낸 내용 — content prop 이 이 값이면
   // 내 입력의 메아리라 되돌려 적용하지 않는다.
   const lastEmittedRef = useRef<string | null>(null)

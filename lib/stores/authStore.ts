@@ -41,8 +41,8 @@ export const useAuthStore = create<AuthState>()(
       setSession: (session, opts) =>
         set((state) => {
           const capture = opts?.captureGoogleToken ?? false
-          const providerToken = capture ? (session as any)?.provider_token : undefined
-          const providerRefresh = capture ? (session as any)?.provider_refresh_token : undefined
+          const providerToken = capture ? session?.provider_token : undefined
+          const providerRefresh = capture ? session?.provider_refresh_token : undefined
           return {
             session,
             user: session?.user ?? null,

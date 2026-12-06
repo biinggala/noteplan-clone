@@ -52,7 +52,6 @@ function WeeklyNoteInner() {
   const weekStart = weekKeyToWeekStart(week)   // 일요일
   const weekEnd   = endOfWeek(weekStart, WK)   // 토요일
   const weekNum = parseInt(week.split('-W')[1])
-  const year = week.split('-W')[0]
 
   const rangeLabel = weekStart.getFullYear() === weekEnd.getFullYear()
     ? `${format(weekStart, 'MMM d')} – ${format(weekEnd, 'MMM d, yyyy')}`

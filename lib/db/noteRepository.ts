@@ -712,7 +712,6 @@ export async function bulkImportNotes(
 
   let imported = 0
   let errors = 0
-  const total = toInsert.length + toUpdate.length
   let done = 0
 
   // 3) 신규 노트 일괄 insert (50개씩)
@@ -860,7 +859,6 @@ export async function getOrCreateMonthlyNote(monthKey: string): Promise<Note> {
   const month = parseInt(monthStr)   // 1-based
   const firstDay = new Date(year, month - 1, 1)
   const title = format(firstDay, 'MMMM yyyy')
-  const dateStr = `${yearStr}-${monthStr}-01`
 
   const row = {
     id:         uuidv4(),

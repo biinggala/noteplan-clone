@@ -126,7 +126,6 @@ export default function MiniCalendar() {
     return `${y}-W${n.toString().padStart(2, '0')}`
   }
 
-  const todayDate       = parseISO(today)
   const selectedDateObj = parseISO(selectedDate)
 
   // 선택 표시는 그 노트를 실제로 보고 있을 때만 켠다.
