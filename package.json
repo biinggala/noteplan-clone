@@ -11,7 +11,8 @@
     "tauri": "tauri",
     "start": "next start",
     "lint": "eslint",
-    "test": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --import ./test/register.mjs --test 'test/unit/*.test.ts'"
+    "test": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --import ./test/register.mjs --test 'test/unit/*.test.ts'",
+    "test:e2e": "playwright test"
   },
   "dependencies": {
     "@codemirror/autocomplete": "^6.20.3",
@@ -30,6 +31,7 @@
     "@codemirror/language-data": "^6.5.2",
     "@codemirror/state": "^6.5.4",
     "@codemirror/view": "^6.39.16",
+    "@playwright/test": "^1.65.2",
     "@tailwindcss/postcss": "^4",
     "@tauri-apps/cli": "^2.11.3",
     "@types/node": "^20",

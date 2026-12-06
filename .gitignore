@@ -50,3 +50,7 @@ next-env.d.ts
 
 # Supabase CLI 가 만드는 로컬 상태 (연결된 프로젝트 등)
 supabase/.temp/
+
+# Playwright 실행 결과물 (실패 시 trace 등)
+/test-results/
+/playwright-report/
