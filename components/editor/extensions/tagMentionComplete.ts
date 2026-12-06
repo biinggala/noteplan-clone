@@ -2,6 +2,7 @@ import type { CompletionContext, CompletionResult, CompletionSource } from '@cod
 import type { EditorView } from '@codemirror/view'
 import type { FacetItem } from '@/lib/db/noteRepository'
 import { normalizeKey } from '@/lib/parser/noteParser'
+import { toJamo } from '@/lib/text/hangul'
 
 /**
  * `#태그` / `@멘션` 자동완성.
@@ -20,8 +21,25 @@ const TRIGGER = new RegExp(`(?:^|[\\s([{"'])([#@])([\\w${KO}/]*)$`)
 
 const depthOf = (v: string) => v.split('/').length
 
+// 후보는 앱을 여는 동안 거의 그대로이므로, 키 칠 때마다 자모로 다시 풀지 않게 값별로 기억해 둔다
+const jamoCache = new Map<string, string>()
+function jamoOf(value: string): string {
+  let j = jamoCache.get(value)
+  if (j === undefined) {
+    j = toJamo(value.toLowerCase())
+    if (jamoCache.size > 20000) jamoCache.clear()
+    jamoCache.set(value, j)
+  }
+  return j
+}
+
+/**
+ * typed 는 이미 자모로 푼 값이다. 비교를 자모 단위로 해야 '잉'·'이연ㅈ' 처럼
+ * 한글을 치는 도중의 상태에서도 '이연주'가 계속 후보로 남는다 (lib/text/hangul.ts 참고).
+ * '/' 와 영문은 풀어도 그대로라 계층 규칙은 전과 같다.
+ */
 function score(value: string, typed: string, uses: number): number | null {
-  const v = value.toLowerCase()
+  const v = jamoOf(value)
 
   let lexical: number
   if (!typed) {
@@ -58,9 +76,10 @@ export function tagMentionCompletionSource(
     if (!m) return null
 
     const sigil = m[1]
-    const typed = normalizeKey(m[2]).toLowerCase()
-    // 아무것도 안 친 상태에서 저절로 뜨는 건 성가시다 — 명시 호출일 때만
-    if (!typed && !ctx.explicit) return null
+    const typed = toJamo(normalizeKey(m[2]).toLowerCase())
+    // '#'·'@' 만 쳐도 바로 띄운다 — 한 글자를 더 쳐야 뜨면 "늦게 뜬다"고 느낀다.
+    // 단, 줄 맨 앞의 '#' 은 거의 항상 머리말('# 제목')이라 그때만은 한 글자를 기다린다.
+    if (!typed && !ctx.explicit && sigil === '#' && !before.slice(0, -1).trim()) return null
 
     const facets = getFacets()
     const pool = sigil === '#' ? facets.tags : facets.mentions

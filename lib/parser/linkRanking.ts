@@ -1,5 +1,6 @@
 import type { LinkTarget } from '@/lib/db/noteRepository'
 import { normalizeKey } from '@/lib/parser/noteParser'
+import { toJamo } from '@/lib/text/hangul'
 
 /**
  * [[ 자동완성 후보 랭킹.
@@ -41,7 +42,9 @@ export function rankLinkTargets(
   opts: RankOptions = {},
 ): LinkTarget[] {
   const { semanticScore, limit = 30 } = opts
-  const q = normalizeKey(query).trim().toLowerCase()
+  // 자모 단위로 비교 — 한글을 치는 도중('방햐'처럼 글자가 덜 된 상태)에도
+  // '방향성'이 후보에서 빠졌다 다시 나타나지 않게 한다 (lib/text/hangul.ts 참고)
+  const q = toJamo(normalizeKey(query).trim().toLowerCase())
   const now = Date.now()
 
   const seen = new Set<string>()
@@ -52,15 +55,16 @@ export function rankLinkTargets(
     const title = normalizeKey(t.title)
     const key = title.toLowerCase()
     if (seen.has(key)) continue
+    const jkey = q ? toJamo(key) : key
 
     // ── 문자열 매칭 (쿼리가 있을 때) ──
     let lexical = 0
     if (q) {
-      const idx = key.indexOf(q)
+      const idx = jkey.indexOf(q)
       if (idx === -1) continue                  // 부분일치조차 안 되면 탈락
-      if (key === q)          lexical = 100     // 완전일치
+      if (jkey === q)         lexical = 100     // 완전일치
       else if (idx === 0)     lexical = 60      // 접두어 일치 ("방" → "방향성")
-      else if (/[\s/\-_]/.test(key[idx - 1] ?? '')) lexical = 40  // 단어 시작
+      else if (/[\s/\-_]/.test(jkey[idx - 1] ?? '')) lexical = 40  // 단어 시작
       else                    lexical = 20      // 단순 포함
       // 짧은 제목일수록 정확한 매칭에 가까움
       lexical += Math.max(0, 12 - title.length) * 0.5
