@@ -2,6 +2,7 @@
 import { useEffect, useRef } from 'react'
 import { useUIStore } from '@/lib/stores/uiStore'
 import { useIsMobile } from '@/lib/hooks/useIsMobile'
+import { useMacTitlebar, MAC_TRAFFIC_LIGHT_INSET } from '@/lib/hooks/useMacTitlebar'
 
 /**
  * 가운데 영역 머리줄 (2.0).
@@ -38,6 +39,8 @@ export default function PageHeader({
 }) {
   const { leftSidebarVisible, rightSidebarVisible, toggleLeftSidebar, toggleRightSidebar, setMobileDrawer, setCommandBarOpen } = useUIStore()
   const isMobile = useIsMobile()
+  // 왼쪽 사이드바를 닫으면 이 머리줄이 창 맨 왼쪽이 되어 신호등 버튼 자리와 겹친다
+  const clearTrafficLights = useMacTitlebar() && !isMobile && !leftSidebarVisible
 
   // ⌥⌘← / ⌥⌘→ 이전·다음, ⌥⌘T 오늘 (에디터 안에서도 동작)
   const navRef = useRef(nav)
@@ -58,7 +61,7 @@ export default function PageHeader({
     <header
       data-tauri-drag-region
       className="electron-drag flex items-center gap-2 px-3 md:px-4 border-b border-[var(--border)] flex-shrink-0 select-none"
-      style={{ height: 'var(--header-h)' }}
+      style={{ height: 'var(--header-h)', ...(clearTrafficLights && { paddingLeft: MAC_TRAFFIC_LIGHT_INSET }) }}
     >
       {isMobile && (
         <IconButton label="메뉴" onClick={() => setMobileDrawer('left')} className="h-9 w-9 -ml-1">
@@ -68,7 +71,7 @@ export default function PageHeader({
         </IconButton>
       )}
       {!isMobile && !leftSidebarVisible && (
-        <IconButton label="사이드바 열기 (⌘\)" onClick={toggleLeftSidebar}><SidebarIcon side="left" /></IconButton>
+        <IconButton label="사이드바 열기 (⌘\)" onClick={toggleLeftSidebar} className="titlebar-no-drag"><SidebarIcon side="left" /></IconButton>
       )}
 
       {nav && (

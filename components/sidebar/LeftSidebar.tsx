@@ -21,6 +21,7 @@ import { getFolders, upsertNote } from '@/lib/db/noteRepository'
 import { extractTags, extractMentions } from '@/lib/parser/noteParser'
 import { v4 as uuidv4 } from 'uuid'
 import type { Folder } from '@/types/note'
+import { useMacTitlebar, MAC_TRAFFIC_LIGHT_INSET } from '@/lib/hooks/useMacTitlebar'
 import { CalendarIcon, CalendarRangeIcon, ChevronRightIcon, ChevronUpDownIcon, FolderIcon, ImportIcon, LogOutIcon, PenIcon, SearchIcon } from '@/components/icons/LineIcons'
 
 // 미니 캘린더·주간 노트와 같은 CW 규칙
@@ -193,7 +194,7 @@ export default function LeftSidebar() {
       {/* ── 머리줄: 맥 앱은 신호등 버튼 자리(왼쪽 76px)를 비우고, 오른쪽에 새 노트·접기 ── */}
       <div
         data-tauri-drag-region className="electron-drag flex-shrink-0 flex items-center gap-1 px-2"
-        style={{ height: 'var(--header-h)', paddingLeft: macTitlebar ? 80 : 12 }}
+        style={{ height: 'var(--header-h)', paddingLeft: macTitlebar ? MAC_TRAFFIC_LIGHT_INSET : 12 }}
       >
         {!macTitlebar && (
           <span className="text-[13px] font-semibold tracking-tight text-[var(--text-secondary)] select-none">NotePlan</span>
@@ -300,16 +301,6 @@ function SectionLabel({ children }: { children: React.ReactNode }) {
       {children}
     </div>
   )
-}
-
-/** 맥 데스크톱 앱(Tauri, 신호등 버튼이 창 안에 그려짐)인지 */
-function useMacTitlebar(): boolean {
-  const [mac, setMac] = useState(false)
-  useEffect(() => {
-    const tauri = '__TAURI_INTERNALS__' in window
-    setMac(tauri && /Mac/i.test(navigator.platform || navigator.userAgent))
-  }, [])
-  return mac
 }
 
 // ── TagsPanel (계층 태그/멘션 트리) ──────────────────────────────────────────
