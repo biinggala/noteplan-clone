@@ -28,7 +28,7 @@ function highlightQuery(text: string, query: string): React.ReactNode[] {
   let last = 0, m: RegExpExecArray | null, i = 0
   while ((m = re.exec(text)) !== null) {
     if (m.index > last) parts.push(text.slice(last, m.index))
-    parts.push(<span key={i++} className="text-blue-400 font-medium">{m[0]}</span>)
+    parts.push(<span key={i++} className="text-[var(--accent)] font-medium">{m[0]}</span>)
     last = m.index + m[0].length
     if (re.lastIndex === m.index) re.lastIndex++  // 빈 매칭 방지
   }

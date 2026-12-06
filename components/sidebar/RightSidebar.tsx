@@ -32,7 +32,7 @@ export default function RightSidebar() {
               onClick={() => setDays(n)}
               className={`text-[10px] w-6 h-5 rounded transition-colors ${
                 days === n
-                  ? 'bg-blue-500/20 text-blue-400 font-semibold'
+                  ? 'bg-[var(--accent-soft)] text-[var(--accent)] font-semibold'
                   : 'text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-tertiary)]'
               }`}
             >

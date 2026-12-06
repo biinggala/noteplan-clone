@@ -117,8 +117,8 @@ export default function ImportModal({ onClose }: ImportModalProps) {
               <div
                 className={`relative flex flex-col items-center justify-center gap-2 rounded-lg border-2 border-dashed py-8 transition-colors cursor-pointer
                   ${isDragOver
-                    ? 'border-blue-400 bg-blue-500/10'
-                    : 'border-[var(--border)] hover:border-blue-400/50 hover:bg-white/5'
+                    ? 'border-[var(--accent)] bg-[var(--accent-softer)]'
+                    : 'border-[var(--border)] hover:border-[var(--accent)]/50 hover:bg-white/5'
                   }`}
                 onClick={() => fileInputRef.current?.click()}
                 onDragOver={e => { e.preventDefault(); setIsDragOver(true) }}
@@ -170,7 +170,7 @@ export default function ImportModal({ onClose }: ImportModalProps) {
               {phase === 'parsed' && parsedNotes.length > 0 && (
                 <div className="rounded-lg bg-white/5 border border-[var(--border)] p-3 flex flex-col gap-2">
                   <p className="text-xs font-semibold text-[var(--text-secondary)]">
-                    파싱된 노트 <span className="text-blue-400">{parsedNotes.length}개</span>
+                    파싱된 노트 <span className="text-[var(--accent)]">{parsedNotes.length}개</span>
                   </p>
                   <div className="grid grid-cols-2 gap-1 text-xs text-[var(--text-muted)]">
                     {counts.daily > 0   && <span>📅 Daily  <strong className="text-[var(--text-secondary)]">{counts.daily}</strong></span>}
@@ -203,7 +203,7 @@ export default function ImportModal({ onClose }: ImportModalProps) {
                         onClick={() => setOnConflict(opt)}
                         className={`px-3 py-1.5 transition-colors
                           ${onConflict === opt
-                            ? 'bg-blue-500/30 text-blue-300'
+                            ? 'bg-[var(--accent-soft)] text-[var(--accent)]'
                             : 'text-[var(--text-muted)] hover:text-[var(--text-primary)]'
                           }`}
                       >
@@ -218,7 +218,7 @@ export default function ImportModal({ onClose }: ImportModalProps) {
               {phase === 'parsed' && parsedNotes.length > 0 && (
                 <button
                   onClick={handleImport}
-                  className="w-full py-2 rounded-lg bg-blue-500 hover:bg-blue-600 text-white text-sm font-medium transition-colors"
+                  className="w-full py-2 rounded-lg bg-[var(--accent)] hover:opacity-90 text-[var(--on-accent)] text-sm font-medium transition-colors"
                 >
                   {parsedNotes.length}개 노트 임포트
                 </button>
@@ -229,7 +229,7 @@ export default function ImportModal({ onClose }: ImportModalProps) {
           {/* ── Phase: importing — 진행바 ── */}
           {phase === 'importing' && (
             <div className="flex flex-col items-center gap-4 py-6">
-              <svg className="w-8 h-8 text-blue-400 animate-spin" fill="none" viewBox="0 0 24 24">
+              <svg className="w-8 h-8 text-[var(--accent)] animate-spin" fill="none" viewBox="0 0 24 24">
                 <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
                 <path className="opacity-75" fill="currentColor"
                   d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z" />
@@ -237,7 +237,7 @@ export default function ImportModal({ onClose }: ImportModalProps) {
               <p className="text-sm text-[var(--text-secondary)]">임포트 중... {progress}%</p>
               <div className="w-full bg-white/10 rounded-full h-1.5">
                 <div
-                  className="bg-blue-400 h-1.5 rounded-full transition-all duration-300"
+                  className="bg-[var(--accent)] h-1.5 rounded-full transition-all duration-300"
                   style={{ width: `${progress}%` }}
                 />
               </div>

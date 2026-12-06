@@ -53,7 +53,7 @@ export const noteplanTheme = [
     '.cm-task-scheduled': { color: '#a78bfa' },
     '.cm-checklist':      { color: 'var(--text-primary)' },
 
-    '.cm-tag':           { color: '#60a5fa', fontWeight: '500' },
+    '.cm-tag':           { color: 'var(--accent)', fontWeight: '500' },
     '.cm-mention':       { color: '#a78bfa', fontWeight: '500' },
     '.cm-underline':     { textDecoration: 'underline', textUnderlineOffset: '2px' },
     '.cm-wikilink':      { color: '#34d399', textDecoration: 'underline', cursor: 'pointer' },

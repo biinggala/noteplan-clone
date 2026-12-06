@@ -145,7 +145,7 @@ export function usePromoteToAtom(sourceTitle?: string) {
           <button
             onClick={confirm}
             disabled={busy || !title.trim()}
-            className="px-3 py-1.5 text-xs rounded-md font-medium text-white
+            className="px-3 py-1.5 text-xs rounded-md font-medium text-[var(--on-accent)]
               bg-[var(--accent)] disabled:opacity-40"
           >
             {busy ? '…' : dupe ? '기존 노트에 연결' : '승격'}

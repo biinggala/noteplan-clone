@@ -63,7 +63,7 @@ export default function LoginPage() {
           </button>
 
           {waiting && (
-            <p className="text-xs text-blue-400/80 text-center">
+            <p className="text-xs text-[var(--accent)]/80 text-center">
               브라우저에서 Google 로그인을 완료하면 자동으로 돌아옵니다
             </p>
           )}

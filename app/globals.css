@@ -9,7 +9,8 @@
   --text-secondary:#aaaaaa;
   --text-muted:    #666666;
   --border:        rgba(255,255,255,0.08);
-  --accent:        #3b82f6;
+  --accent:        #ebe7e0;
+  --on-accent:     #1a1a1a;
   --sidebar-bg:    rgba(30,30,30,0.85);
   --scrollbar-thumb:       rgba(255,255,255,0.15);
   --scrollbar-thumb-hover: rgba(255,255,255,0.25);
@@ -357,4 +358,4 @@ body.np-line-dragging, body.np-line-dragging * {
 }
 .np-draglog div { display: flex; gap: 8px; justify-content: flex-end; }
 .np-draglog button { height: 28px; padding: 0 12px; border-radius: 6px; font-size: 12px; background: var(--hover-bg); color: var(--text-primary); }
-.np-draglog button:first-child { background: var(--accent); color: white; }
+.np-draglog button:first-child { background: var(--accent); color: var(--on-accent); }

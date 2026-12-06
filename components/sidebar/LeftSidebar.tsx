@@ -409,8 +409,8 @@ function TagsPanel({
     const isOpen = active?.kind === kind && active.value === node.fullPath
     const isExpanded = expanded.has(key)
     const hasChildren = node.children.length > 0
-    const accent = kind === 'tag' ? 'text-blue-400' : 'text-purple-400'
-    const sel = kind === 'tag' ? 'bg-blue-500/20 text-blue-300' : 'bg-purple-500/20 text-purple-300'
+    const accent = kind === 'tag' ? 'text-[var(--accent)]' : 'text-purple-400'
+    const sel = kind === 'tag' ? 'bg-[var(--accent-soft)] text-[var(--accent)]' : 'bg-purple-500/20 text-purple-300'
 
     // chevron = 펼침/접힘, 이름 = 그 태그의 노트 목록 (중간 노드도 클릭 시 목록 표시)
     return (
@@ -484,8 +484,8 @@ function UserFooter() {
       {avatarUrl ? (
         <img src={avatarUrl} alt={name} className="w-6 h-6 rounded-full flex-shrink-0" />
       ) : (
-        <div className="w-6 h-6 rounded-full bg-blue-500/30 flex items-center justify-center flex-shrink-0
-          text-[10px] font-semibold text-blue-400">
+        <div className="w-6 h-6 rounded-full bg-[var(--accent-soft)] flex items-center justify-center flex-shrink-0
+          text-[10px] font-semibold text-[var(--accent)]">
           {initial}
         </div>
       )}

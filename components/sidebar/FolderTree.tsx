@@ -153,7 +153,7 @@ function InlineDialog({ dialog }: { dialog: Dialog }) {
           </button>
           <button
             onClick={handleConfirm}
-            className="px-3 py-1 text-xs bg-[var(--accent)] text-white rounded-md hover:opacity-90 transition-opacity"
+            className="px-3 py-1 text-xs bg-[var(--accent)] text-[var(--on-accent)] rounded-md hover:opacity-90 transition-opacity"
           >
             {dialog.confirmLabel ?? '확인'}
           </button>

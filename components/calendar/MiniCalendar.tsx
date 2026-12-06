@@ -266,14 +266,14 @@ export default function MiniCalendar() {
                         ${isSelected
                           ? ''
                           : isTodayDay
-                            ? 'text-blue-400 font-bold'
+                            ? 'text-[var(--accent)] font-bold'
                             : !isCurrentMonth
                               ? 'text-[var(--text-muted)] opacity-30'
                               : 'text-[var(--text-primary)]'}
                       `}
                       style={isSelected ? {
                         backgroundColor: 'var(--accent)',
-                        color: '#ffffff',
+                        color: 'var(--on-accent)',
                       } : undefined}
                     >
                       {format(day, 'd')}

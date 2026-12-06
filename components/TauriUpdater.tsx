@@ -87,7 +87,7 @@ export default function TauriUpdater() {
           <div className="flex gap-2">
             <button
               onClick={install}
-              className="flex-1 text-xs px-2 py-1.5 rounded bg-[var(--accent)] text-white font-medium"
+              className="flex-1 text-xs px-2 py-1.5 rounded bg-[var(--accent)] text-[var(--on-accent)] font-medium"
             >
               업데이트
             </button>

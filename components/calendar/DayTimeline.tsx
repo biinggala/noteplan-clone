@@ -987,7 +987,7 @@ export default function DayTimeline({ date, days = 1 }: DayTimelineProps) {
         tabIndex={0}
         aria-label={`${ev.summary ?? '일정'} ${startStr}–${endStr}${declined ? ' (거절함)' : ''}${editable ? '' : ' (읽기 전용)'}`}
         className="absolute rounded overflow-hidden pointer-events-auto select-none group
-                   focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-400"
+                   focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]"
         style={{
           top, height, ...laneStyle(lane),
           zIndex: isActive ? 20 : 8,
@@ -1124,7 +1124,7 @@ export default function DayTimeline({ date, days = 1 }: DayTimelineProps) {
               }}
               onBlur={() => confirmRename(ev)}
               className="w-full text-sm font-semibold px-2 py-1 rounded bg-white/10
-                         border border-blue-400/60 outline-none text-white"
+                         border border-[var(--accent)]/60 outline-none text-white"
             />
           ) : (
             <div
@@ -1265,7 +1265,7 @@ export default function DayTimeline({ date, days = 1 }: DayTimelineProps) {
                 key={d}
                 className={`flex-1 py-1 text-center text-[11px] font-semibold border-l border-[var(--border)] ${
                   d === todayStr
-                    ? 'text-blue-400'
+                    ? 'text-[var(--accent)]'
                     : d === date
                       ? 'text-[var(--text-primary)]'
                       : 'text-[var(--text-muted)]'
@@ -1314,7 +1314,7 @@ export default function DayTimeline({ date, days = 1 }: DayTimelineProps) {
                       role="button"
                       tabIndex={0}
                       className="text-[11px] font-medium px-1.5 py-0.5 rounded truncate
-                                 cursor-pointer select-none focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-400"
+                                 cursor-pointer select-none focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]"
                       style={{
                         backgroundColor: color + '30', color,
                         opacity: declined ? 0.5 : 1,
@@ -1351,7 +1351,7 @@ export default function DayTimeline({ date, days = 1 }: DayTimelineProps) {
                     onBlur={() => handleCreateAllDay()}
                     placeholder="종일 일정..."
                     className="w-full text-[11px] px-1.5 py-0.5 rounded bg-[var(--bg-tertiary)]
-                               border border-blue-400/50 outline-none text-[var(--text-primary)]"
+                               border border-[var(--accent)]/50 outline-none text-[var(--text-primary)]"
                   />
                 )}
               </div>
@@ -1371,8 +1371,9 @@ export default function DayTimeline({ date, days = 1 }: DayTimelineProps) {
                 className={`text-xs absolute`}
                 style={{
                   top: -8,
+                  // 지금 시각 선과 같은 색 (테마 강조색)
                   color: hour === currentHour && todayInView
-                    ? 'rgb(96,165,250)'
+                    ? 'var(--accent)'
                     : 'var(--text-muted)',
                   fontWeight: hour === currentHour && todayInView ? 500 : 400,
                 }}
@@ -1405,7 +1406,7 @@ export default function DayTimeline({ date, days = 1 }: DayTimelineProps) {
                   role="button"
                   aria-label={`${d} ${hour}:00 새 일정`}
                   className="absolute left-0 right-0 border-t border-[var(--border)]
-                             focus:outline-none focus-visible:bg-blue-500/10"
+                             focus:outline-none focus-visible:bg-[var(--accent-softer)]"
                   style={{ top: hour * SLOT_H, height: SLOT_H, zIndex: 1 }}
                   onPointerDown={e => {
                     // 마우스로 빈 칸을 누르면 범위 고르기 시작 (터치는 스크롤이라 탭만)
@@ -1468,7 +1469,7 @@ export default function DayTimeline({ date, days = 1 }: DayTimelineProps) {
               {d === todayStr && (
                 <div
                   ref={nowLineRef}
-                  className="absolute left-0 right-0 h-[2px] bg-blue-500 rounded pointer-events-none"
+                  className="absolute left-0 right-0 h-[2px] bg-[var(--accent)] rounded pointer-events-none"
                   style={{
                     top: currentHour * SLOT_H + currentMinute * PX_PER_MIN - 1,
                     zIndex: 5,
@@ -1487,12 +1488,12 @@ export default function DayTimeline({ date, days = 1 }: DayTimelineProps) {
                   <div
                     data-tl-preview={dis ? 'disabled' : 'ok'}
                     className={`absolute left-1 right-1 rounded-md border border-dashed text-[10px] font-medium px-2 pt-0.5
-                               pointer-events-none flex items-start gap-1 ${dis ? 'border-red-400/80 text-red-300' : 'border-blue-400/80 text-blue-300'}`}
+                               pointer-events-none flex items-start gap-1 ${dis ? 'border-red-400/80 text-red-300' : 'border-[var(--accent)]/80 text-[var(--accent)]'}`}
                     style={{
                       top:        (over.hour * 60 + over.minute) * PX_PER_MIN,
                       height:     Math.min(over.duration, DAY_MINS - over.hour * 60 - over.minute) * PX_PER_MIN,
-                      background: dis ? 'rgba(239,68,68,0.12)' : 'rgba(59,130,246,0.14)',
-                      boxShadow:  dis ? '0 0 0 1px rgba(239,68,68,0.25)' : '0 0 0 1px rgba(59,130,246,0.25)',
+                      background: dis ? 'rgba(239,68,68,0.12)' : 'var(--accent-soft)',
+                      boxShadow:  dis ? '0 0 0 1px rgba(239,68,68,0.25)' : '0 0 0 1px color-mix(in srgb, var(--accent) 25%, transparent)',
                       transition: 'top 60ms ease, height 60ms ease',
                       zIndex:     30,
                     }}
@@ -1631,7 +1632,7 @@ export default function DayTimeline({ date, days = 1 }: DayTimelineProps) {
                           onPointerDown={e => e.stopPropagation()}
                           onClick={handleCreateEvent}
                           disabled={savingEvent || !newEventTitle.trim()}
-                          className="h-7 px-3 rounded-md text-xs font-medium text-white transition-opacity disabled:opacity-40"
+                          className="h-7 px-3 rounded-md text-xs font-medium text-[var(--on-accent)] transition-opacity disabled:opacity-40"
                           style={{ backgroundColor: 'var(--accent)' }}
                         >
                           {savingEvent ? '추가 중…' : '추가'}

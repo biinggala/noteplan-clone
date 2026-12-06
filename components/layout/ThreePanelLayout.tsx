@@ -85,7 +85,7 @@ export default function ThreePanelLayout({ left, center, right }: ThreePanelLayo
       {/* Left Resize Handle */}
       {leftSidebarVisible && (
         <div
-          className="w-1 flex-shrink-0 cursor-col-resize hover:bg-blue-500/30 active:bg-blue-500/50 transition-colors"
+          className="w-1 flex-shrink-0 cursor-col-resize hover:bg-[var(--accent)]/25 active:bg-[var(--accent)]/45 transition-colors"
           onMouseDown={startResizeLeft}
         />
       )}
@@ -98,7 +98,7 @@ export default function ThreePanelLayout({ left, center, right }: ThreePanelLayo
       {/* Right Resize Handle */}
       {rightSidebarVisible && (
         <div
-          className="w-1 flex-shrink-0 cursor-col-resize hover:bg-blue-500/30 active:bg-blue-500/50 transition-colors"
+          className="w-1 flex-shrink-0 cursor-col-resize hover:bg-[var(--accent)]/25 active:bg-[var(--accent)]/45 transition-colors"
           onMouseDown={startResizeRight}
         />
       )}

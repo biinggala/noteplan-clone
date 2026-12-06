@@ -10,6 +10,10 @@ export interface ThemeVars {
   // UI chrome
   '--border':        string
   '--accent':        string
+  // 강조색 위에 올리는 글자색 (버튼 글씨, 오늘 날짜 동그라미 안 숫자 등).
+  // 예전엔 전부 흰색으로 박혀 있어서, 강조색이 밝은 테마(다크 모드의 먹색 = 크림색)에서는
+  // 글씨가 배경에 묻혔다. 강조색과 한 쌍으로 테마마다 정한다.
+  '--on-accent':     string
   '--sidebar-bg':    string
   // Interactive states (hover/active) — 사이드바·리스트·버튼 전반에서 사용.
   // 예전엔 컴포넌트마다 hover:bg-white/5 같은 걸 하드코딩해서 라이트 계열
@@ -60,7 +64,10 @@ export const THEMES: Theme[] = [
       '--text-secondary':'#aaaaaa',
       '--text-muted':    '#666666',
       '--border':                  'rgba(255,255,255,0.08)',
-      '--accent':        '#3b82f6',
+      // 기본 강조색은 앱 아이콘의 펜 글씨(먹)에서 왔다 — 다크에선 크림 종이색으로 뒤집는다.
+      // 파란 기본값은 어느 앱에나 있는 색이라 이 앱의 인상이 없었다.
+      '--accent':        '#ebe7e0',
+      '--on-accent':     '#1a1a1a',
       '--sidebar-bg':    'rgba(30,30,30,0.85)',
       '--hover-bg':      'rgba(255,255,255,0.06)',
       '--active-bg':     'rgba(255,255,255,0.1)',
@@ -89,7 +96,8 @@ export const THEMES: Theme[] = [
       '--text-secondary':'#555555',
       '--text-muted':    '#999999',
       '--border':                  'rgba(0,0,0,0.09)',
-      '--accent':        '#2563eb',
+      '--accent':        '#2b2825',
+      '--on-accent':     '#ffffff',
       '--sidebar-bg':    'rgba(245,245,244,0.92)',
       '--hover-bg':      'rgba(0,0,0,0.045)',
       '--active-bg':     'rgba(0,0,0,0.08)',
@@ -119,6 +127,7 @@ export const THEMES: Theme[] = [
       '--text-muted':    '#6c7086',
       '--border':                  'rgba(205,214,244,0.1)',
       '--accent':        '#89b4fa',
+      '--on-accent':     '#ffffff',
       '--sidebar-bg':    'rgba(30,30,46,0.9)',
       '--hover-bg':      'rgba(205,214,244,0.06)',
       '--active-bg':     'rgba(205,214,244,0.1)',
@@ -148,6 +157,7 @@ export const THEMES: Theme[] = [
       '--text-muted':    '#616e88',
       '--border':                  'rgba(216,222,233,0.1)',
       '--accent':        '#88c0d0',
+      '--on-accent':     '#ffffff',
       '--sidebar-bg':    'rgba(46,52,64,0.9)',
       '--hover-bg':      'rgba(216,222,233,0.06)',
       '--active-bg':     'rgba(216,222,233,0.1)',
@@ -177,6 +187,7 @@ export const THEMES: Theme[] = [
       '--text-muted':    '#6272a4',
       '--border':                  'rgba(248,248,242,0.1)',
       '--accent':        '#bd93f9',
+      '--on-accent':     '#ffffff',
       '--sidebar-bg':    'rgba(40,42,54,0.9)',
       '--hover-bg':      'rgba(248,248,242,0.06)',
       '--active-bg':     'rgba(248,248,242,0.1)',
@@ -206,6 +217,7 @@ export const THEMES: Theme[] = [
       '--text-muted':    '#6e6a86',
       '--border':                  'rgba(224,222,244,0.1)',
       '--accent':        '#c4a7e7',
+      '--on-accent':     '#ffffff',
       '--sidebar-bg':    'rgba(25,23,36,0.9)',
       '--hover-bg':      'rgba(224,222,244,0.06)',
       '--active-bg':     'rgba(224,222,244,0.1)',
@@ -235,6 +247,7 @@ export const THEMES: Theme[] = [
       '--text-muted':    '#586e75',
       '--border':                  'rgba(131,148,150,0.15)',
       '--accent':        '#268bd2',
+      '--on-accent':     '#ffffff',
       '--sidebar-bg':    'rgba(0,43,54,0.9)',
       '--hover-bg':      'rgba(131,148,150,0.08)',
       '--active-bg':     'rgba(131,148,150,0.14)',
@@ -266,6 +279,7 @@ export const THEMES: Theme[] = [
       '--text-muted':    '#8C8A7D',
       '--border':                  'rgba(20,19,15,0.14)',
       '--accent':        '#FF4B00',
+      '--on-accent':     '#ffffff',
       '--sidebar-bg':    'rgba(237,236,230,0.94)',
       // 중립 회색 대신 브랜드 오렌지를 옅게 써서 hover/active가 "TE답게" 도드라지게 함
       '--hover-bg':      'rgba(255,75,0,0.07)',
@@ -298,6 +312,7 @@ export const THEMES: Theme[] = [
       '--text-muted':    '#8B887D',
       '--border':                  'rgba(10,10,8,0.1)',
       '--accent':        '#FF3B30',
+      '--on-accent':     '#ffffff',
       '--sidebar-bg':    'rgba(239,236,228,0.94)',
       // hover는 중립(흑백 위주 UI 유지), active/선택 상태만 레드로 포인트
       '--hover-bg':      'rgba(10,10,8,0.045)',

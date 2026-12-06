@@ -97,7 +97,7 @@ function SearchInner() {
               </span>
             ))
           ) : (
-            <span className={kind === 'tag' ? 'text-blue-400' : 'text-purple-400'}>
+            <span className={kind === 'tag' ? 'text-[var(--accent)]' : 'text-purple-400'}>
               {kind === 'tag' ? '#' : '@'}{value}
             </span>
           )}
@@ -157,7 +157,7 @@ function relDate(ts: number): string {
 /** 태그 토큰만 강조 (구글 결과의 굵은 키워드처럼) */
 function highlight(line: string, kind: FacetKind, value: string): React.ReactNode[] {
   const re = facetTokenRegex(kind, value)
-  const accent = kind === 'tag' ? 'text-blue-400' : 'text-purple-400'
+  const accent = kind === 'tag' ? 'text-[var(--accent)]' : 'text-purple-400'
   const parts: React.ReactNode[] = []
   let last = 0, m: RegExpExecArray | null, i = 0
   while ((m = re.exec(line)) !== null) {

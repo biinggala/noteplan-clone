@@ -68,7 +68,7 @@ export default function NoteHistoryPanel({ noteId, onRestore, onClose }: NoteHis
               {selected && (
                 <button
                   onClick={() => onRestore(selected)}
-                  className="text-xs px-3 py-1.5 rounded-md bg-[var(--accent)] text-white hover:opacity-90"
+                  className="text-xs px-3 py-1.5 rounded-md bg-[var(--accent)] text-[var(--on-accent)] hover:opacity-90"
                 >
                   이 버전으로 복원
                 </button>

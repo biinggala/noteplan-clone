@@ -35,7 +35,7 @@ function CallbackInner() {
           <p className="text-red-400 text-sm mb-2">⚠ 로그인 실패: {error}</p>
           <button
             onClick={() => router.replace('/login')}
-            className="text-xs text-blue-400 hover:underline"
+            className="text-xs text-[var(--accent)] hover:underline"
           >
             로그인 페이지로 돌아가기
           </button>
