@@ -1,4 +1,5 @@
 import { create } from 'zustand'
+import { classifyTaskLine } from '@/lib/parser/taskOutline'
 
 /**
  * 날짜별 미완료 태스크(- [ ])·작성한 내용 존재 여부를 캐시
@@ -30,9 +31,14 @@ export const useTaskDotStore = create<TaskDotStore>((set) => ({
     set(state => ({ noteDates: { ...state.noteDates, ...entries } })),
 }))
 
-/** content에 미완료 태스크가 있는지 확인 */
+/**
+ * content에 미완료 태스크가 있는지 확인.
+ * 에디터 체크박스와 같은 규칙(classifyTaskLine)을 쓴다 — 예전엔 줄 맨 앞의 '- [ ]' 만 봐서
+ * 들여쓴 하위 할 일, NotePlan 식 '* 할 일', 타임블록이 붙은 할 일이 있는 날에 점이 안 찍혔다.
+ */
 export function hasOpenTask(content: string): boolean {
-  return /^- \[ \]/m.test(content)
+  if (!content.includes('[ ]') && !content.includes('* ')) return false   // 대부분의 날을 빨리 거른다
+  return content.split('\n').some(line => classifyTaskLine(line)?.type === 'open')
 }
 
 /**

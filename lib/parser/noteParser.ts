@@ -197,7 +197,10 @@ export function normalizeKey(s: string): string {
 }
 
 function extractFacets(content: string, kind: 'tag' | 'mention'): string[] {
-  const values = matchFacets(maskForFacets(content)).filter(f => f.kind === kind).map(f => normalizeKey(f.value))
+  // 먼저 NFC 로 모은다. 태그 패턴의 한글 범위(가-힣·ㄱ-ㅎ)는 완성형만 알아서,
+  // macOS 에서 붙여 넣은 분해형(NFD) 본문은 '#일기' 가 아예 안 잡혔다.
+  // (매칭 뒤에 normalize 하면 이미 늦다.) 위치를 쓰지 않는 색인용이라 길이가 바뀌어도 된다.
+  const values = matchFacets(maskForFacets(normalizeKey(content))).filter(f => f.kind === kind).map(f => f.value)
   return [...new Set(values)]
 }
 
