@@ -516,7 +516,12 @@ function NewNoteModal({ onClose }: { onClose: () => void }) {
     setTimeout(() => inputRef.current?.focus(), 50)
   }, [])
 
+  const [creating, setCreating] = useState(false)
+
   const handleCreate = async () => {
+    // Enter 를 빠르게 두 번 누르면 같은 노트가 두 개 생겼다
+    if (creating) return
+    setCreating(true)
     const noteTitle = title.trim() || 'Untitled'
     const selectedFolder = folder === 'none' ? undefined : folder
     const safeName = noteTitle.replace(/[^a-zA-Z0-9ㄱ-ㅎ가-힣 ._-]/g, '').trim() || 'Untitled'
@@ -538,61 +543,84 @@ function NewNoteModal({ onClose }: { onClose: () => void }) {
       createdAt: Date.now(),
       updatedAt: Date.now(),
     }
-    await upsertNote(note)
+    try {
+      await upsertNote(note)
+    } catch (e) {
+      console.error('[NewNoteModal] 노트 생성 실패', e)
+      setCreating(false)
+      return
+    }
     router.push(`/notes?id=${note.id}`)
     onClose()
   }
 
   return (
     <Portal>
-    <div className="fixed inset-0 z-[200] flex items-center justify-center">
-      <div className="absolute inset-0 bg-black/60 backdrop-blur-sm" onClick={onClose} />
-      <div className="relative z-10 w-80 rounded-xl bg-[var(--bg-secondary)] border border-[var(--border)] shadow-2xl p-4 flex flex-col gap-3">
-        <h3 className="text-sm font-semibold text-[var(--text-primary)]">새 노트</h3>
+    <div
+      className="fixed inset-0 z-[200] flex items-start justify-center pt-[18vh]"
+      // 폴더 목록에 포커스가 있을 때도 Esc 로 닫히게 바깥에서 받는다
+      onKeyDown={e => { if (e.key === 'Escape') onClose() }}
+    >
+      <div className="absolute inset-0 bg-black/40" onClick={onClose} />
+      <div
+        role="dialog" aria-label="새 노트"
+        className="relative z-10 w-[22rem] rounded-2xl bg-[var(--bg-secondary)] border border-[var(--border)] overflow-hidden"
+        style={{ boxShadow: 'var(--shadow-pop)' }}
+      >
+        {/* 제목: 상자 대신 큰 글씨 한 줄 — 쓰는 순간 노트 제목처럼 보이게 */}
+        <div className="px-5 pt-5 pb-3">
+          <div className="text-[11px] font-medium tracking-wide text-[var(--text-muted)] mb-1.5">새 노트</div>
+          <input
+            ref={inputRef}
+            value={title}
+            onChange={e => setTitle(e.target.value)}
+            onKeyDown={e => {
+              // 한글 조합 중의 Enter 는 글자를 확정하는 키다. 여기서 만들면 마지막 글자가 빠진다.
+              if (e.nativeEvent.isComposing || e.keyCode === 229) return
+              if (e.key === 'Enter') handleCreate()
+            }}
+            placeholder="제목 없음"
+            className="w-full bg-transparent text-[17px] font-semibold text-[var(--text-primary)]
+              placeholder:text-[var(--text-muted)] placeholder:font-medium focus:outline-none"
+          />
+        </div>
 
-        <input
-          ref={inputRef}
-          value={title}
-          onChange={e => setTitle(e.target.value)}
-          onKeyDown={e => { if (e.key === 'Enter') handleCreate(); if (e.key === 'Escape') onClose() }}
-          placeholder="제목 입력..."
-          className="w-full px-3 py-2 rounded-lg border border-[var(--border)]
-            text-sm text-[var(--text-primary)] placeholder:text-[var(--text-muted)]
-            focus:outline-none focus:border-[var(--accent)]"
-          style={{ backgroundColor: 'var(--hover-bg)' }}
-        />
-
-        <div className="flex flex-col gap-1">
-          <label className="text-xs text-[var(--text-muted)]">저장 위치</label>
+        {/* 저장 위치: 한 줄짜리 행. 기본 select 모양은 숨기고 폴더 아이콘·화살표만 남긴다 */}
+        <label className="mx-3 mb-3 flex items-center gap-2 h-9 px-2.5 rounded-lg cursor-pointer
+          text-[13px] text-[var(--text-secondary)] hover:bg-[var(--hover-bg)] focus-within:bg-[var(--hover-bg)] transition-colors">
+          <FolderIcon size={15} className="text-[var(--text-muted)]" />
+          <span className="text-[var(--text-muted)] flex-shrink-0">위치</span>
           <select
             value={folder}
             onChange={e => setFolder(e.target.value)}
-            className="w-full px-3 py-2 rounded-lg border border-[var(--border)]
-              text-sm text-[var(--text-secondary)] focus:outline-none focus:border-[var(--accent)]
-              cursor-pointer"
-            style={{ backgroundColor: 'var(--hover-bg)' }}
+            className="flex-1 min-w-0 appearance-none bg-transparent truncate
+              text-[var(--text-primary)] focus:outline-none cursor-pointer"
           >
-            <option value="none">Unfiled (분류 없음)</option>
+            <option value="none">분류 없음</option>
             {folders.map(f => (
               <option key={f.id} value={f.path}>{f.path}</option>
             ))}
           </select>
-        </div>
+          <ChevronUpDownIcon size={13} className="text-[var(--text-muted)]" />
+        </label>
 
-        <div className="flex gap-2">
+        <div className="flex items-center justify-end gap-1.5 px-3 py-2.5 border-t border-[var(--border)]">
           <button
             onClick={onClose}
-            className="flex-1 py-2 rounded-lg hover:bg-[var(--active-bg)] text-sm text-[var(--text-muted)] transition-colors"
-            style={{ backgroundColor: 'var(--hover-bg)' }}
+            className="h-8 px-3 rounded-lg text-[13px] text-[var(--text-secondary)]
+              hover:bg-[var(--hover-bg)] hover:text-[var(--text-primary)] transition-colors"
           >
             취소
           </button>
           <button
             onClick={handleCreate}
-            className="flex-1 py-2 rounded-lg hover:opacity-90 text-sm text-white font-medium transition-colors"
+            disabled={creating}
+            className="h-8 pl-3.5 pr-2.5 rounded-lg text-[13px] font-medium text-[var(--on-accent)] flex items-center gap-2
+              hover:brightness-110 disabled:opacity-60 transition"
             style={{ backgroundColor: 'var(--accent)' }}
           >
             만들기
+            <kbd className="text-[11px] leading-none opacity-70" style={{ fontFamily: 'inherit' }}>↵</kbd>
           </button>
         </div>
       </div>
