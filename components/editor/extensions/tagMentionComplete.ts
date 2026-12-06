@@ -3,6 +3,7 @@ import type { EditorView } from '@codemirror/view'
 import type { FacetItem } from '@/lib/db/noteRepository'
 import { normalizeKey } from '@/lib/parser/noteParser'
 import { toJamo } from '@/lib/text/hangul'
+import { completionPos } from './imeCompletion'
 
 /**
  * `#태그` / `@멘션` 자동완성.
@@ -70,8 +71,9 @@ export function tagMentionCompletionSource(
   getFacets: () => { tags: FacetItem[]; mentions: FacetItem[] },
 ): CompletionSource {
   return function source(ctx: CompletionContext): CompletionResult | null {
-    const line = ctx.state.doc.lineAt(ctx.pos)
-    const before = line.text.slice(0, ctx.pos - line.from)
+    const pos = completionPos(ctx)
+    const line = ctx.state.doc.lineAt(pos)
+    const before = line.text.slice(0, pos - line.from)
     const m = TRIGGER.exec(before)
     if (!m) return null
 
@@ -96,7 +98,7 @@ export function tagMentionCompletionSource(
 
     return {
       from: sigilPos,
-      to: ctx.pos,
+      to: pos,
       filter: false,   // 위에서 한글/계층까지 직접 랭킹함
       options: scored.map(({ f }) => ({
         label: sigil + f.value,

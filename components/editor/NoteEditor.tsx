@@ -20,6 +20,7 @@ import { autocompletion } from '@codemirror/autocomplete'
 import { wikiLinkCompletionSource } from './extensions/wikiLinkComplete'
 import { slashInsertSource } from './extensions/slashInsert'
 import { tagMentionCompletionSource } from './extensions/tagMentionComplete'
+import { imeCompletionExtension } from './extensions/imeCompletion'
 import { mdTableExtension } from './extensions/mdTable'
 import { externalLinkExtension } from './extensions/externalLink'
 import { selectionMenuExtension } from './extensions/selectionMenu'
@@ -137,6 +138,8 @@ export default function NoteEditor({ content, onChange, onSave, onOpenWikiLink, 
           closeOnBlur: true,
           activateOnTyping: true,
         }),
+        // 맥 앱(WebKit)에서 한글 조합 중에도 목록이 닫히지 않게 (imeCompletion.ts 참고)
+        imeCompletionExtension(),
         scheduleDateExtension(),
         ...inputRulesExtension(),
         ...markdownWYSIWYGExtension(),

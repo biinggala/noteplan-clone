@@ -1,6 +1,7 @@
 import type { CompletionContext, CompletionResult, CompletionSource } from '@codemirror/autocomplete'
 import type { LinkTarget } from '@/lib/db/noteRepository'
 import { rankLinkTargets } from '@/lib/parser/linkRanking'
+import { completionPos } from './imeCompletion'
 
 const TYPE_LABEL: Record<string, string> = {
   daily: '데일리', weekly: '주간', monthly: '월간', yearly: '연간', project: '노트',
@@ -16,7 +17,8 @@ const TYPE_LABEL: Record<string, string> = {
 export function wikiLinkCompletionSource(getTargets: () => LinkTarget[]): CompletionSource {
   return function source(ctx: CompletionContext): CompletionResult | null {
     // 커서 앞에서 "[[" 이후 아직 "]]"로 닫히지 않은 부분을 잡는다
-    const before = ctx.state.doc.sliceString(ctx.state.doc.lineAt(ctx.pos).from, ctx.pos)
+    const pos = completionPos(ctx)
+    const before = ctx.state.doc.sliceString(ctx.state.doc.lineAt(pos).from, pos)
     const open = before.lastIndexOf('[[')
     if (open === -1) return null
     const typed = before.slice(open + 2)
@@ -45,8 +47,8 @@ export function wikiLinkCompletionSource(getTargets: () => LinkTarget[]): Comple
 
     if (!options.length) return null
     return {
-      from: ctx.state.doc.lineAt(ctx.pos).from + open,
-      to: ctx.pos,
+      from: ctx.state.doc.lineAt(pos).from + open,
+      to: pos,
       options,
       filter: false,   // 위에서 이미 필터링함 (한글 부분일치 유지)
     }

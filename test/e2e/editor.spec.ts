@@ -45,6 +45,57 @@ test.describe('자동완성', () => {
     expect(await content(page)).toBe('회의 @이연주')
   })
 
+  test('IME 조합 중(글자를 선택 영역으로 보고하는 맥 WebKit 방식)에도 목록이 지금 치는 글자 기준으로 유지된다', async ({ page }) => {
+    // 맥 앱에서 실제로 난 문제: 조합 중인 글자가 네모 칸(선택 영역)으로 잡히면
+    // CodeMirror 가 'select' 트랜잭션을 내보내 목록이 닫혔고, 조합을 끝내야 떴다.
+    // 조합 이벤트 + DOM 변경 + 선택 영역을 브라우저가 하듯 차례로 일으켜 재현한다.
+    await open(page, '회의 ')
+    await page.keyboard.type('@')
+    await expect(options(page).first()).toBeVisible()
+
+    const seen = await page.evaluate(async () => {
+      const sleep = (ms: number) => new Promise(r => setTimeout(r, ms))
+      const content = document.querySelector('.cm-content') as HTMLElement
+      const labels = () => [...document.querySelectorAll('.cm-tooltip-autocomplete li')]
+        .map(l => (l.querySelector('.cm-completionLabel')?.textContent ?? l.textContent ?? ''))
+      const sel = window.getSelection()!
+      const anchor = sel.anchorNode!
+      let node: Text
+      let off = sel.anchorOffset
+      if (anchor.nodeType === Node.TEXT_NODE) node = anchor as Text
+      else {
+        node = document.createTextNode('')
+        anchor.appendChild(node)
+        off = 0
+      }
+      content.dispatchEvent(new CompositionEvent('compositionstart', { data: '', bubbles: true }))
+      const out: Record<string, string[]> = {}
+      let prev = ''
+      for (const s of ['ㅇ', '이', '잉', '이여', '이연']) {
+        content.dispatchEvent(new InputEvent('beforeinput', { inputType: 'insertCompositionText', data: s, isComposing: true, bubbles: true, cancelable: true }))
+        node.replaceData(off, prev.length, s)
+        sel.collapse(node, off + s.length)
+        content.dispatchEvent(new CompositionEvent('compositionupdate', { data: s, bubbles: true }))
+        content.dispatchEvent(new InputEvent('input', { inputType: 'insertCompositionText', data: s, isComposing: true, bubbles: true }))
+        await sleep(20)
+        // 조합 중인 마지막 글자를 선택 영역으로 보고
+        sel.setBaseAndExtent(node, off + s.length - 1, node, off + s.length)
+        document.dispatchEvent(new Event('selectionchange'))
+        await sleep(250)
+        out[s] = labels()
+        prev = s
+      }
+      content.dispatchEvent(new CompositionEvent('compositionend', { data: prev, bubbles: true }))
+      return out
+    })
+
+    for (const [state, labels] of Object.entries(seen)) {
+      expect(labels, `조합 중 '@${state}'`).toContain('@이연주')
+    }
+    // 한 글자씩 늦지 않는다: 'ㅇ' 를 친 순간 이미 'ㅇ' 와 안 맞는 '@crng' 는 빠져 있어야 한다
+    expect(seen['ㅇ']).not.toContain('@crng')
+  })
+
   test("줄 맨 앞 '#' 은 머리말이라 목록을 띄우지 않는다, 문장 중간 '#' 은 띄운다", async ({ page }) => {
     await open(page, '')
     await page.keyboard.type('#')
